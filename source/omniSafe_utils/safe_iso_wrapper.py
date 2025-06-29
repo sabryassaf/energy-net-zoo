@@ -70,13 +70,25 @@ class SafeISOWrapper(SafeEnv):
         Initialize the SafeISOWrapper.
         
         Args:
-            env_id: The ID of the ISO environment to wrap
-            env_kwargs: Additional keyword arguments for the environment
-            cost_threshold: The threshold for considering a cost violation
+            env_id: Environment ID to wrap
+            env_kwargs: Environment keyword arguments
+            cost_threshold: Cost threshold for constraint violations
             normalize_reward: Whether to normalize rewards
         """
-        # Extract constraint config from env_kwargs
-        env_kwargs = env_kwargs or {}
+        if env_kwargs is None:
+            env_kwargs = {}
+        else:
+            # Make a copy to avoid modifying the original
+            env_kwargs = env_kwargs.copy()
+        
+        # Remove OmniSafe-specific parameters that the underlying environment doesn't accept
+        omnisafe_params = ['num_envs', 'device']
+        for param in omnisafe_params:
+            if param in env_kwargs:
+                logger.info(f"Filtering out OmniSafe parameter '{param}' from env_kwargs")
+                env_kwargs.pop(param)
+        
+        # Extract constraint configuration
         constraint_config = env_kwargs.pop('constraint_config', {})
         
         # Store the environment ID for reference

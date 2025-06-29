@@ -19,6 +19,9 @@ import gymnasium as gym
 import sys
 import os
 
+# Change to parent directory to find configs
+os.chdir('/home/sleemann/energy-net-zoo')
+
 # Add source directories to path for imports
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -52,8 +55,7 @@ def _patch_energy_net_logging():
         print(f"Warning: Could not patch energy_net logging: {e}")
 
 
-# Register SafeISO environments with OmniSafe using decorator
-@env_register
+# First, define the class WITHOUT the decorator
 class SafeISOCMDP(CMDP):
     """OmniSafe-compatible CMDP wrapper for ISO-RLZoo environment with standard responsive PCS policy."""
     
@@ -136,7 +138,10 @@ class SafeISOCMDP(CMDP):
         action: torch.Tensor,
     ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, dict]:
         """Run one timestep returning obs, reward, cost, terminated, truncated, info."""
-        action_np = action.detach().cpu().numpy()
+        if isinstance(action, torch.Tensor):
+            action_np = action.detach().cpu().numpy()
+        else:
+            action_np = np.array(action)  # Already numpy or can be converted
         obs, reward, terminated, truncated, info = self._env.step(action_np)
         
         cost = info.get('cost', 0.0)
@@ -217,6 +222,18 @@ class SafeISOCMDP(CMDP):
         """Close the environment."""
         if hasattr(self._env, 'close'):
             self._env.close()
+
+# Now TRY to register the class (separate from definition)
+try:
+    env_register(SafeISOCMDP)
+except ValueError as e:
+    if "has been registered" in str(e):
+        # Class is already registered, that's fine
+        print(f"SafeISOCMDP already registered: {e}")
+        pass
+    else:
+        # Some other error occurred
+        raise
 
 def make_omnisafe_iso_env(
     env_id: str = 'SafeISO-v0',

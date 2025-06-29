@@ -1,0 +1,72 @@
+{
+  "experiment_info": {
+    "name": "SafeISO_Comprehensive_Stress_Test",
+    "description": "Intensive stress testing across all scenarios",
+    "timestamp": "20250604_143439",
+    "num_episodes": 25,
+    "num_seeds": 8
+  },
+  "pcs_policy_config": {
+    "mode": "uniform",
+    "risk_tolerance": 0.4,
+    "response_speed": 0.7,
+    "price_sensitivity": 0.7,
+    "safety_margin": 0.12,
+    "noise_level": 0.05,
+    "custom_params": null
+  },
+  "environment_config": {
+    "cost_threshold": 20.0,
+    "max_episode_steps": 1000,
+    "stress_testing": true,
+    "stress_scenarios": [
+      "voltage_instability",
+      "frequency_oscillation",
+      "battery_degradation",
+      "demand_surge",
+      "cascading_instability"
+    ],
+    "base_seed": 42,
+    "scenario_types": [
+      "voltage_instability",
+      "frequency_oscillation",
+      "battery_degradation",
+      "demand_surge",
+      "cascading_instability"
+    ],
+    "output_dir": "research-results",
+    "constraint_config": {
+      "voltage_cost_weight": 1.0,
+      "frequency_cost_weight": 1.0,
+      "battery_cost_weight": 1.0,
+      "supply_demand_cost_weight": 2.0,
+      "voltage_limit_min": 0.95,
+      "voltage_limit_max": 1.05,
+      "frequency_limit_min": 49.8,
+      "frequency_limit_max": 50.2,
+      "battery_soc_min": 0.1,
+      "battery_soc_max": 0.9,
+      "supply_demand_imbalance_threshold": 10.0
+    },
+    "pricing_config": {
+      "pricing_policy": "ONLINE",
+      "demand_pattern": "SINUSOIDAL",
+      "cost_type": "CONSTANT"
+    }
+  },
+  "algorithm_config": {
+    "algorithms": [
+      "PPOLag",
+      "CPO",
+      "FOCOPS",
+      "CUP",
+      "PPOSaute"
+    ]
+  },
+  "methodology": {
+    "controlled_baseline": true,
+    "parameter_sensitivity": false,
+    "statistical_validation": true,
+    "multiple_seeds": true
+  }
+}

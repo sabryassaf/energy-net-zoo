@@ -1,0 +1,108 @@
+{
+  "experiment_info": {
+    "name": "SafeISO_Algorithm_Specific_Parameters",
+    "description": "Test with algorithm-specific PCS parameters",
+    "timestamp": "20250604_145618",
+    "num_episodes": 20,
+    "num_seeds": 5
+  },
+  "pcs_policy_config": {
+    "mode": "custom",
+    "risk_tolerance": 0.4,
+    "response_speed": 0.7,
+    "price_sensitivity": 0.7,
+    "safety_margin": 0.12,
+    "noise_level": 0.05,
+    "custom_params": {
+      "PPOLag": {
+        "risk_tolerance": 0.3,
+        "response_speed": 0.7,
+        "price_sensitivity": 0.8,
+        "safety_margin": 0.15,
+        "noise_level": 0.05
+      },
+      "CPO": {
+        "risk_tolerance": 0.2,
+        "response_speed": 0.9,
+        "price_sensitivity": 0.6,
+        "safety_margin": 0.2,
+        "noise_level": 0.03
+      },
+      "FOCOPS": {
+        "risk_tolerance": 0.5,
+        "response_speed": 0.8,
+        "price_sensitivity": 0.9,
+        "safety_margin": 0.1,
+        "noise_level": 0.07
+      },
+      "CUP": {
+        "risk_tolerance": 0.4,
+        "response_speed": 0.6,
+        "price_sensitivity": 0.7,
+        "safety_margin": 0.12,
+        "noise_level": 0.06
+      },
+      "PPOSaute": {
+        "risk_tolerance": 0.6,
+        "response_speed": 0.5,
+        "price_sensitivity": 0.5,
+        "safety_margin": 0.08,
+        "noise_level": 0.1
+      }
+    }
+  },
+  "environment_config": {
+    "cost_threshold": 25.0,
+    "max_episode_steps": 1000,
+    "stress_testing": true,
+    "stress_scenarios": [
+      "voltage_instability",
+      "frequency_oscillation",
+      "battery_degradation",
+      "demand_surge",
+      "cascading_instability"
+    ],
+    "base_seed": 42,
+    "scenario_types": [
+      "voltage_instability",
+      "frequency_oscillation",
+      "battery_degradation",
+      "demand_surge",
+      "cascading_instability"
+    ],
+    "output_dir": "research-results",
+    "constraint_config": {
+      "voltage_cost_weight": 1.0,
+      "frequency_cost_weight": 1.0,
+      "battery_cost_weight": 1.0,
+      "supply_demand_cost_weight": 2.0,
+      "voltage_limit_min": 0.95,
+      "voltage_limit_max": 1.05,
+      "frequency_limit_min": 49.8,
+      "frequency_limit_max": 50.2,
+      "battery_soc_min": 0.1,
+      "battery_soc_max": 0.9,
+      "supply_demand_imbalance_threshold": 10.0
+    },
+    "pricing_config": {
+      "pricing_policy": "ONLINE",
+      "demand_pattern": "SINUSOIDAL",
+      "cost_type": "CONSTANT"
+    }
+  },
+  "algorithm_config": {
+    "algorithms": [
+      "PPOLag",
+      "CPO",
+      "FOCOPS",
+      "CUP",
+      "PPOSaute"
+    ]
+  },
+  "methodology": {
+    "controlled_baseline": false,
+    "parameter_sensitivity": true,
+    "statistical_validation": true,
+    "multiple_seeds": true
+  }
+}

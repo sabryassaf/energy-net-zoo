@@ -22,10 +22,6 @@ sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 # Import OmniSafe first
 import omnisafe
 
-# Register base environments first
-from base_env_register import register_base_environments
-register_base_environments(max_episode_steps=500)
-
 # Import OmniSafe environments - registration handled by @env_register decorator
 from omniSafe_env_register import SafeISOCMDP, make_omnisafe_iso_env
 
@@ -133,6 +129,7 @@ def main():
         logger.info(f"Successfully created {omnisafe_algo} agent with SafeISO environment")
         logger.info("Starting training...")
         
+        # Agent Learning
         agent.learn()
         logger.info("Training completed successfully!")
         

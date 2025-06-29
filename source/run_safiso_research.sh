@@ -36,9 +36,9 @@ echo "Running comprehensive baseline study..."
 python omniSafe_research_evaluation.py --config baseline --episodes 30 --seeds 10 --slurm
 
 if [ $? -eq 0 ]; then
-    echo "✅ Baseline study completed successfully"
+    echo "Baseline study completed successfully"
 else
-    echo "❌ Baseline study failed"
+    echo "Baseline study failed"
     exit 1
 fi
 
@@ -47,9 +47,9 @@ echo "Running stress testing study..."
 python omniSafe_research_evaluation.py --config stress --episodes 25 --seeds 8 --slurm
 
 if [ $? -eq 0 ]; then
-    echo "✅ Stress testing study completed successfully"
+    echo "Stress testing study completed successfully"
 else
-    echo "❌ Stress testing study failed"
+    echo " Stress testing study failed"
     exit 1
 fi
 
@@ -58,9 +58,9 @@ echo "Running algorithm-specific optimization..."
 python omniSafe_research_evaluation.py --config algorithm_specific --episodes 20 --seeds 5 --slurm
 
 if [ $? -eq 0 ]; then
-    echo "✅ Algorithm-specific optimization completed successfully"
+    echo "Algorithm-specific optimization completed successfully"
 else
-    echo "❌ Algorithm-specific optimization failed"
+    echo "Algorithm-specific optimization failed"
     exit 1
 fi
 
@@ -77,7 +77,7 @@ if [ -d "$LATEST_DIR" ]; then
         head -20 "$LATEST_DIR/research_report.md"
     fi
 else
-    echo "⚠️  No results directory found"
+    echo " No results directory found"
 fi
 
 echo -e "\n=== Research Complete ==="

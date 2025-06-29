@@ -35,9 +35,9 @@ python experamint_config.py --list
 CONFIG_EXIT=$?
 
 if [ $CONFIG_EXIT -eq 0 ]; then
-    echo "✅ Configuration system working"
+    echo "Configuration system working"
 else
-    echo "❌ Configuration system failed"
+    echo "Configuration system failed"
     exit 1
 fi
 
@@ -73,7 +73,7 @@ echo "Baseline experiment: $([ $BASELINE_EXIT -eq 0 ] && echo "✅ PASSED" || ec
 echo -e "\n=== Results Validation ==="
 LATEST_DIR=$(ls -td research-results/experiment_* | head -1 2>/dev/null)
 if [ -d "$LATEST_DIR" ]; then
-    echo "✅ Results directory found: $LATEST_DIR"
+    echo "Results directory found: $LATEST_DIR"
     echo "Contents:"
     ls -la "$LATEST_DIR/"
     
@@ -82,11 +82,11 @@ if [ -d "$LATEST_DIR" ]; then
         echo -e "\n📋 Configuration validation:"
         
         if grep -q "constraint_config" "$LATEST_DIR/configuration.json"; then
-            echo "✅ Constraint configuration present"
+            echo " Constraint configuration present"
             echo "Constraint details:"
             grep -A 10 "constraint_config" "$LATEST_DIR/configuration.json"
         else
-            echo "❌ Constraint configuration missing"
+            echo "Constraint configuration missing"
         fi
         
         if grep -q "pricing_config" "$LATEST_DIR/configuration.json"; then
@@ -94,11 +94,11 @@ if [ -d "$LATEST_DIR" ]; then
             echo "Pricing details:"
             grep -A 5 "pricing_config" "$LATEST_DIR/configuration.json"
         else
-            echo "❌ Pricing configuration missing"
+            echo " Pricing configuration missing"
         fi
     fi
 else
-    echo "❌ No results directory found"
+    echo " No results directory found"
 fi
 
 # Final status
@@ -110,7 +110,7 @@ if [ $TOTAL_FAILURES -eq 0 ]; then
     echo "SLURM integration working correctly."
     echo "Constraint and pricing configurations validated."
 else
-    echo "⚠️  $TOTAL_FAILURES test(s) failed. Check logs above."
+    echo " $TOTAL_FAILURES test(s) failed. Check logs above."
     exit 1
 fi
 
