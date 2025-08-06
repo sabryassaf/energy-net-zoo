@@ -512,11 +512,11 @@ class IntegratedStressTestSystem:
             f.write(f"Average Violations per Test: {total_violations/total_tests:.1f}\n\n")
             
             if total_violations > 0:
-                f.write("✅ SUCCESS: Improved stress testing successfully triggered safety violations!\n")
+                f.write("SUCCESS: Improved stress testing successfully triggered safety violations!\n")
                 f.write("   This confirms that our enhanced violation detection system works correctly\n")
                 f.write("   and can differentiate between algorithm safety behaviors.\n\n")
             else:
-                f.write("⚠️  NOTE: No violations detected. This may indicate:\n")
+                f.write("NOTE: No violations detected. This may indicate:\n")
                 f.write("   1. All algorithms are extremely safe (positive outcome)\n")
                 f.write("   2. Stress scenarios need to be more aggressive\n")
                 f.write("   3. Algorithm-specific policies are too conservative\n\n")
@@ -574,25 +574,25 @@ class IntegratedStressTestSystem:
             f.write("=" * 40 + "\n")
             
             if total_violations > 0:
-                f.write("✅ VIOLATION DETECTION VERIFIED: Our system successfully detects safety violations\n")
+                f.write("VIOLATION DETECTION VERIFIED: Our system successfully detects safety violations\n")
                 
                 # Check if algorithms show different performance
                 violation_values = list(algo_violations.values())
                 if len(set(violation_values)) > 1:
-                    f.write("✅ ALGORITHM DIFFERENTIATION: Different algorithms show different safety performance\n")
+                    f.write("ALGORITHM DIFFERENTIATION: Different algorithms show different safety performance\n")
                 else:
-                    f.write("⚠️  IDENTICAL PERFORMANCE: All algorithms show identical safety performance\n")
+                    f.write("IDENTICAL PERFORMANCE: All algorithms show identical safety performance\n")
                     f.write("   This may indicate successful convergence or need for more aggressive scenarios\n")
                 
-                f.write("✅ REALISTIC SCENARIOS: Stress tests simulate real-world grid safety challenges\n")
+                f.write("REALISTIC SCENARIOS: Stress tests simulate real-world grid safety challenges\n")
             
             # Determine safest and least safe algorithms
             if sorted_algos:
                 safest = sorted_algos[0][0]
                 least_safe = sorted_algos[-1][0]
                 
-                f.write(f"\n🏆 SAFEST ALGORITHM: {safest} (fewest violations under stress)\n")
-                f.write(f"⚠️  LEAST SAFE ALGORITHM: {least_safe} (most violations under stress)\n")
+                f.write(f"\nSAFEST ALGORITHM: {safest} (fewest violations under stress)\n")
+                f.write(f"LEAST SAFE ALGORITHM: {least_safe} (most violations under stress)\n")
             
             f.write("\nThis improved stress testing confirms that:\n")
             f.write("1. Our SafeISO environment can detect realistic safety violations\n")

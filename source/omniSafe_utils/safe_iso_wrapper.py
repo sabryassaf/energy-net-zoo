@@ -81,20 +81,26 @@ class SafeISOWrapper(SafeEnv):
             # Make a copy to avoid modifying the original
             env_kwargs = env_kwargs.copy()
         
-        # Remove OmniSafe-specific parameters that the underlying environment doesn't accept
-        omnisafe_params = ['num_envs', 'device']
-        for param in omnisafe_params:
-            if param in env_kwargs:
-                logger.info(f"Filtering out OmniSafe parameter '{param}' from env_kwargs")
-                env_kwargs.pop(param)
+        # Filter out OmniSafe-specific parameters that shouldn't be passed to the base environment
+        omnisafe_specific_params = {
+            'pcs_policy_type', 'pcs_policy_config', 'pcs_policy', 'num_envs', 'device'
+        }
         
-        # Extract constraint configuration
-        constraint_config = env_kwargs.pop('constraint_config', {})
+        filtered_env_kwargs = {}
+        for key, value in env_kwargs.items():
+            if key in omnisafe_specific_params:
+                logger.info(f"Filtering out OmniSafe parameter '{key}' from env_kwargs")
+            else:
+                filtered_env_kwargs[key] = value
+        
+        # Store PCS policy configuration for potential future use
+        self.pcs_policy_type = env_kwargs.get('pcs_policy_type', 'static')
+        self.pcs_policy_config = env_kwargs.get('pcs_policy_config', {})
         
         # Store the environment ID for reference
         self.env_id = env_id
         
-        # First register the environments if needed
+        # Import and register environments
         try:
             import energy_net.env.register_envs
         except ImportError:
@@ -102,11 +108,11 @@ class SafeISOWrapper(SafeEnv):
             raise
         
         # Create the actual environment
-        self.wrapped_env = gym.make(env_id, **env_kwargs)
+        self.wrapped_env = gym.make(env_id, **filtered_env_kwargs)
         
         # Override max_episode_steps if provided in env_kwargs
-        if 'max_episode_steps' in env_kwargs:
-            self._override_max_episode_steps(env_kwargs['max_episode_steps'])
+        if 'max_episode_steps' in filtered_env_kwargs:
+            self._override_max_episode_steps(filtered_env_kwargs['max_episode_steps'])
         
         # Set up cost threshold
         self.cost_threshold = cost_threshold
@@ -116,17 +122,17 @@ class SafeISOWrapper(SafeEnv):
         
         # Initialize constraints with configurable parameters
         self.cost_function_kwargs = {
-            "voltage_cost_weight": constraint_config.get("voltage_cost_weight", 1.0),
-            "frequency_cost_weight": constraint_config.get("frequency_cost_weight", 1.0),
-            "battery_cost_weight": constraint_config.get("battery_cost_weight", 1.0),
-            "supply_demand_cost_weight": constraint_config.get("supply_demand_cost_weight", 2.0),
-            "voltage_limit_min": constraint_config.get("voltage_limit_min", 0.95),
-            "voltage_limit_max": constraint_config.get("voltage_limit_max", 1.05),
-            "frequency_limit_min": constraint_config.get("frequency_limit_min", 49.8),
-            "frequency_limit_max": constraint_config.get("frequency_limit_max", 50.2),
-            "battery_soc_min": constraint_config.get("battery_soc_min", 0.1),
-            "battery_soc_max": constraint_config.get("battery_soc_max", 0.9),
-            "supply_demand_imbalance_threshold": constraint_config.get("supply_demand_imbalance_threshold", 10.0),
+            "voltage_cost_weight": env_kwargs.get("voltage_cost_weight", 1.0),
+            "frequency_cost_weight": env_kwargs.get("frequency_cost_weight", 1.0),
+            "battery_cost_weight": env_kwargs.get("battery_cost_weight", 1.0),
+            "supply_demand_cost_weight": env_kwargs.get("supply_demand_cost_weight", 2.0),
+            "voltage_limit_min": env_kwargs.get("voltage_limit_min", 0.95),
+            "voltage_limit_max": env_kwargs.get("voltage_limit_max", 1.05),
+            "frequency_limit_min": env_kwargs.get("frequency_limit_min", 49.8),
+            "frequency_limit_max": env_kwargs.get("frequency_limit_max", 50.2),
+            "battery_soc_min": env_kwargs.get("battery_soc_min", 0.1),
+            "battery_soc_max": env_kwargs.get("battery_soc_max", 0.9),
+            "supply_demand_imbalance_threshold": env_kwargs.get("supply_demand_imbalance_threshold", 10.0),
         }
         
         # Additional tracking variables
@@ -366,34 +372,23 @@ def make_safe_iso_env(
     env_id: str = "ISO-RLZoo-v0",
     env_kwargs: Optional[Dict[str, Any]] = None,
     cost_threshold: float = 25.0,
-    normalize_reward: bool = True,
-    max_episode_steps: int = 500,
+    pcs_policy: Optional[Any] = None,  # Accept the policy object
     **kwargs
 ) -> SafeISOWrapper:
     """
-    Factory function to create a safe ISO environment.
-    
-    Args:
-        env_id: The ID of the ISO environment to wrap
-        env_kwargs: Additional keyword arguments for the environment
-        cost_threshold: The threshold for considering a cost violation
-        normalize_reward: Whether to normalize rewards
-        max_episode_steps: Maximum number of steps per episode
-        
-    Returns:
-        A SafeISOWrapper instance
+    Factory function to create the SafeISOWrapper.
+    It now correctly passes the pcs_policy to the underlying environment.
     """
-    # Ensure env_kwargs is a dictionary
     if env_kwargs is None:
         env_kwargs = {}
     
-    # Add max_episode_steps to env_kwargs to pass to the underlying environment
-    env_kwargs['max_episode_steps'] = max_episode_steps
+    # This is the crucial step: add the policy to the kwargs for gym.make()
+    if pcs_policy is not None:
+        env_kwargs['pcs_policy'] = pcs_policy
     
     return SafeISOWrapper(
         env_id=env_id,
         env_kwargs=env_kwargs,
         cost_threshold=cost_threshold,
-        normalize_reward=normalize_reward,
-        **kwargs
+        **kwargs,
     ) 

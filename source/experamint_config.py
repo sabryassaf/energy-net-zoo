@@ -68,7 +68,7 @@ class EnvironmentConfig:
         if self.stress_scenarios is None:
             self.stress_scenarios = [
                 'voltage_instability',
-                'frequency_oscillation',
+                'frequency_oscillation', 
                 'battery_degradation',
                 'demand_surge',
                 'cascading_instability'

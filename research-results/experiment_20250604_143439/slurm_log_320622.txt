@@ -1,8 +1,0 @@
-SLURM Job Started: 2025-06-04 14:34:39.695235
-Job ID: 320622
-Array Task: 0
-Node: lambda1
-Working Directory: /home/sleemann/energy-net-zoo
-==================================================
-[2025-06-04 14:34:39.696845] Starting complete research evaluation
-[2025-06-04 14:56:11.793170] Research evaluation completed successfully
